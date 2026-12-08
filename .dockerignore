@@ -1,0 +1,11 @@
+**
+!deployment/
+!deployment/**
+!user-api/
+!user-api/target/
+!user-api/target/quarkus-app/
+!user-api/target/quarkus-app/**
+!user-api/target/*-runner
+!user-api/target/*-runner.jar
+!user-api/target/lib/
+!user-api/target/lib/**
