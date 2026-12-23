@@ -1,0 +1,94 @@
+
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-uporabnik
+      author: prodriver
+      changes:
+        - createTable:
+            tableName: uporabnik
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_uporabnik
+                    nullable: false
+
+              - column:
+                  name: ime
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_uporabnik_email
+
+              - column:
+                  name: geslo_hash
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 002-create-avto
+      author: prodriver
+      changes:
+        - createTable:
+            tableName: avto
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_avto
+                    nullable: false
+
+              - column:
+                  name: znamka
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: model
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: letnik
+                  type: INTEGER
+
+              - column:
+                  name: registrska
+                  type: VARCHAR(255)
+
+              - column:
+                  name: naprava
+                  type: VARCHAR(255)
+
+              - column:
+                  name: uporabnik_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: avto
+            baseColumnNames: uporabnik_id
+            constraintName: fk_avto_uporabnik
+            referencedTableName: uporabnik
+            referencedColumnNames: id
