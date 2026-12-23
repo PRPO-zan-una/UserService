@@ -1,31 +1,20 @@
 openapi: "3.0.3"
+
 info:
   title: "User Service API"
   description: "Upravljanje uporabnikov in njihovih avtomobilov."
   version: "1.0.0"
+
 servers:
   - url: "http://localhost:8083/api/v1"
 
 paths:
-  /uporabnik/{uporabnikId}:
-    parameters:
-      - $ref: '#/components/parameters/UporabnikId'
-    get:
-      tags: [Uporabnik]
-      summary: Pridobi uporabnika
-      operationId: getUporabnikById
-      responses:
-        '200':
-          description: Uporabnik
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Uporabnik'
-        '404':
-          description: User not found
+
+  /uporabnik:
     post:
-      tags: [Uporabnik]
-      summary: Ustvari uporabnika
+      tags:
+        - Uporabnik
+      summary: Registracija novega uporabnika
       operationId: createUporabnik
       requestBody:
         required: true
@@ -35,22 +24,112 @@ paths:
               $ref: '#/components/schemas/UporabnikInput'
       responses:
         '201':
-          description: Uporabnik ustvarjen
+          description: Uporabnik je bil uspešno ustvarjen
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Uporabnik'
         '400':
-          description: Invalid input
+          description: Neveljavni podatki
         '409':
-          description: User already exists
+          description: Uporabnik s tem emailom že obstaja
+
+  /prijava:
+    post:
+      tags:
+        - Avtentikacija
+      summary: Prijava uporabnika
+      operationId: prijavaUporabnika
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrijavaInput'
+      responses:
+        '200':
+          description: Uspešna prijava
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrijavaOdgovor'
+        '400':
+          description: Neveljavni podatki
+        '401':
+          description: Napačen email ali geslo
+
+  /uporabnik/{uporabnikId}:
+    parameters:
+      - $ref: '#/components/parameters/UporabnikId'
+
+    get:
+      tags:
+        - Uporabnik
+      summary: Pridobi uporabnika
+      operationId: getUporabnikById
+      responses:
+        '200':
+          description: Podatki o uporabniku
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Uporabnik'
+        '404':
+          description: Uporabnik ne obstaja
 
   /uporabnik/{uporabnikId}/avto:
     parameters:
       - $ref: '#/components/parameters/UporabnikId'
+
+    get:
+      tags:
+        - Avto
+      summary: Pridobi vse avtomobile uporabnika
+      operationId: getUporabnikAvtomobili
+      responses:
+        '200':
+          description: Seznam avtomobilov
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Avto'
+        '404':
+          description: Uporabnik ne obstaja
+
+    post:
+      tags:
+        - Avto
+      summary: Dodaj avtomobil uporabniku
+      operationId: createUporabnikAvto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvtoInput'
+      responses:
+        '201':
+          description: Avtomobil je bil uspešno dodan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Avto'
+        '400':
+          description: Neveljavni podatki
+        '404':
+          description: Uporabnik ne obstaja
+
+  /uporabnik/{uporabnikId}/avto/{avtoId}:
+    parameters:
+      - $ref: '#/components/parameters/UporabnikId'
+      - $ref: '#/components/parameters/AvtoId'
+
     put:
-      tags: [Uporabnik]
-      summary: Nastavi ali posodobi uporabnikov avto
+      tags:
+        - Avto
+      summary: Posodobi avtomobil uporabnika
       operationId: updateUporabnikAvto
       requestBody:
         required: true
@@ -60,17 +139,29 @@ paths:
               $ref: '#/components/schemas/AvtoInput'
       responses:
         '200':
-          description: Avto shranjen
+          description: Avtomobil je bil posodobljen
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Avto'
         '400':
-          description: Invalid input
+          description: Neveljavni podatki
         '404':
-          description: User not found
+          description: Uporabnik ali avtomobil ne obstaja
+
+    delete:
+      tags:
+        - Avto
+      summary: Izbriši avtomobil uporabnika
+      operationId: deleteUporabnikAvto
+      responses:
+        '204':
+          description: Avtomobil je bil uspešno izbrisan
+        '404':
+          description: Uporabnik ali avtomobil ne obstaja
 
 components:
+
   parameters:
     UporabnikId:
       name: uporabnikId
@@ -79,40 +170,114 @@ components:
       schema:
         type: string
         format: uuid
+
+    AvtoId:
+      name: avtoId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
   schemas:
+
     UporabnikInput:
       type: object
-      required: [ime, email]
+      required:
+        - ime
+        - email
+        - geslo
       properties:
         ime:
           type: string
-          example: Nuner
+          minLength: 1
+          pattern: '.*\S.*'
+          example: Janez Novak
         email:
           type: string
           format: email
+          minLength: 6
+          maxLength: 254
+          pattern: '^[A-Za-z0-9]+([._%+-][A-Za-z0-9]+)*@([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$'
+          example: janez@example.com
+        geslo:
+          type: string
+          format: password
+          minLength: 8
+          pattern: '.*\S.*'
+          example: VarnoGeslo123
+
     Uporabnik:
-      allOf:
-        - $ref: '#/components/schemas/UporabnikInput'
-        - type: object
-          required: [id]
-          properties:
-            id:
-              type: string
-              format: uuid
-            avto:
-              $ref: '#/components/schemas/Avto'
+      type: object
+      required:
+        - id
+        - ime
+        - email
+        - avtomobili
+      properties:
+        id:
+          type: string
+          format: uuid
+        ime:
+          type: string
+        email:
+          type: string
+          format: email
+          minLength: 6
+          maxLength: 254
+          pattern: '^[A-Za-z0-9]+([._%+-][A-Za-z0-9]+)*@([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$'
+          example: janez@example.com
+        avtomobili:
+          type: array
+          items:
+            $ref: '#/components/schemas/Avto'
+
+    PrijavaInput:
+      type: object
+      required:
+        - email
+        - geslo
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 6
+          maxLength: 254
+          pattern: '^[A-Za-z0-9]+([._%+-][A-Za-z0-9]+)*@([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$'
+          example: janez@example.com
+        geslo:
+          type: string
+          format: password
+          example: VarnoGeslo123
+
+    PrijavaOdgovor:
+      type: object
+      required:
+        - uporabnik
+      properties:
+        uporabnik:
+          $ref: '#/components/schemas/Uporabnik'
+
     AvtoInput:
       type: object
-      required: [znamka, model]
+      required:
+        - znamka
+        - model
       properties:
         znamka:
           type: string
+          minLength: 1
+          pattern: '.*\S.*'
           example: Volkswagen
         model:
           type: string
+          minLength: 1
+          pattern: '.*\S.*'
           example: Golf
         letnik:
           type: integer
+          minimum: 1886
+          description: Letnik izdelave avtomobila ne sme biti v prihodnosti.
           example: 2015
         registrska:
           type: string
@@ -120,12 +285,26 @@ components:
         naprava:
           type: string
           description: Identifikator OBD naprave
+          example: OBD-DEVICE-001
+
     Avto:
-      allOf:
-        - $ref: '#/components/schemas/AvtoInput'
-        - type: object
-          required: [id]
-          properties:
-            id:
-              type: string
-              format: uuid
+      type: object
+      required:
+        - id
+        - znamka
+        - model
+      properties:
+        id:
+          type: string
+          format: uuid
+        znamka:
+          type: string
+        model:
+          type: string
+        letnik:
+          type: integer
+        registrska:
+          type: string
+        naprava:
+          type: string
+          description: Identifikator OBD naprave
