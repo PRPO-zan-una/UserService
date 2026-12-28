@@ -11,6 +11,21 @@ servers:
 paths:
 
   /uporabnik:
+    get:
+      tags:
+        - Uporabnik
+      summary: Pridobi vse uporabnike
+      operationId: getVsiUporabniki
+      responses:
+        '200':
+          description: Seznam vseh uporabnikov
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Uporabnik'
+
     post:
       tags:
         - Uporabnik

@@ -92,4 +92,13 @@ public class UporabnikService {
             entiteta.naprava
         );
     }
+
+    @Transactional
+    public List<UporabnikPodatki> pridobiVseUporabnike() {
+
+        return uporabnikRepository.listAll()
+            .stream()
+            .map(this::pretvoriUporabnika)
+            .toList();
+    }
 }
