@@ -88,4 +88,12 @@ public class UporabnikVir implements UporabnikApi {
 
         return avto;
     }
+
+    @Override
+    public List<Uporabnik> getVsiUporabniki() {
+        return uporabnikService.pridobiVseUporabnike()
+                .stream()
+                .map(this::pretvoriUporabnika)
+                .toList();
+    }
 }
