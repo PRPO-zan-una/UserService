@@ -28,8 +28,12 @@ import si.prodriver.services.dto.UporabnikPodatki;
 @ApplicationScoped
 public class UporabnikVir implements UporabnikApi {
 
+    private final UporabnikService uporabnikService;
+
     @Inject
-    UporabnikService uporabnikService;
+    public UporabnikVir(UporabnikService uporabnikService) {
+        this.uporabnikService = uporabnikService;
+    }
 
     // Registracija uporabnika
     @Override

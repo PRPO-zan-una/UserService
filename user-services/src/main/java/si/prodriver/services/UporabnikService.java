@@ -7,7 +7,6 @@ import java.util.UUID;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-
 import si.prodriver.persistence.entity.Avto;
 import si.prodriver.persistence.entity.Uporabnik;
 import si.prodriver.persistence.repository.UporabnikRepository;
@@ -19,11 +18,16 @@ import si.prodriver.services.exception.VirNeObstajaException;
 @ApplicationScoped
 public class UporabnikService {
 
-    @Inject
-    UporabnikRepository uporabnikRepository;
+    private final UporabnikRepository uporabnikRepository;
+    private final GesloService gesloService;
 
     @Inject
-    GesloService gesloService;
+    public UporabnikService(
+            UporabnikRepository uporabnikRepository,
+            GesloService gesloService) {
+        this.uporabnikRepository = uporabnikRepository;
+        this.gesloService = gesloService;
+    }
 
     @Transactional
     public UporabnikPodatki registrirajUporabnika(
